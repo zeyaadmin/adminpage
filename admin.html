@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ZeyaFreshFish — Admin Panel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:#0F1623;color:#E2E8F0;}
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:#1A2436;}
+  ::-webkit-scrollbar-thumb{background:#2D3E55;border-radius:6px;}
+  .sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;background:#0A1020;border-right:1px solid #1E2D42;display:flex;flex-direction:column;z-index:100;}
+  .main{margin-left:240px;min-height:100vh;background:#0F1623;}
+  .topbar{background:#0A1020;border-bottom:1px solid #1E2D42;padding:0 28px;height:64px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;}
+  .content{padding:28px;}
+  .card{background:#131E2E;border:1px solid #1E2D42;border-radius:16px;padding:24px;}
+  .card-sm{background:#131E2E;border:1px solid #1E2D42;border-radius:12px;padding:16px;}
+  .btn-primary{background:linear-gradient(135deg,#FF6B4A,#FF8C6E);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(255,107,74,.35);}
+  .btn-primary:disabled{opacity:.5;transform:none;cursor:not-allowed;}
+  .btn-outline{background:transparent;color:#94A3B8;border:1px solid #2D3E55;padding:8px 16px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all .2s;}
+  .btn-outline:hover{border-color:#FF6B4A;color:#FF6B4A;}
+  .btn-danger{background:rgba(239,68,68,.1);color:#EF4444;border:1px solid rgba(239,68,68,.2);padding:8px 14px;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12px;cursor:pointer;}
+  .btn-success{background:rgba(34,197,94,.1);color:#22C55E;border:1px solid rgba(34,197,94,.2);padding:8px 14px;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12px;cursor:pointer;}
+  .input{background:#0A1020;border:1px solid #2D3E55;border-radius:10px;padding:11px 14px;color:#E2E8F0;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;outline:none;width:100%;transition:border .2s;}
+  .input:focus{border-color:#FF6B4A;}
+  .select{background:#0A1020;border:1px solid #2D3E55;border-radius:10px;padding:11px 14px;color:#E2E8F0;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;outline:none;cursor:pointer;width:100%;}
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .badge-success{background:rgba(34,197,94,.12);color:#22C55E;}
+  .badge-warning{background:rgba(234,179,8,.12);color:#EAB308;}
+  .badge-blue{background:rgba(59,130,246,.12);color:#3B82F6;}
+  .badge-orange{background:rgba(255,107,74,.12);color:#FF6B4A;}
+  .badge-gray{background:rgba(148,163,184,.1);color:#94A3B8;}
+  .badge-red{background:rgba(239,68,68,.12);color:#EF4444;}
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;padding:14px 16px;color:#64748B;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid #1E2D42;}
+  td{padding:14px 16px;border-bottom:1px solid #1A2436;font-size:14px;color:#CBD5E1;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#1A2436;}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;border-radius:10px;margin:2px 12px;cursor:pointer;color:#64748B;font-size:14px;font-weight:600;transition:all .2s;}
+  .nav-item:hover{background:#1A2436;color:#CBD5E1;}
+  .nav-item.active{background:linear-gradient(135deg,rgba(255,107,74,.15),rgba(255,107,74,.05));color:#FF6B4A;border:1px solid rgba(255,107,74,.2);}
+  .stat-card{background:linear-gradient(135deg,#131E2E,#1A2436);border:1px solid #1E2D42;border-radius:16px;padding:22px;position:relative;overflow:hidden;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;}
+  .modal{background:#131E2E;border:1px solid #1E2D42;border-radius:20px;padding:28px;width:520px;max-height:90vh;overflow-y:auto;max-width:95vw;}
+  .toggle{position:relative;display:inline-block;width:46px;height:24px;}
+  .toggle input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;cursor:pointer;inset:0;background:#2D3E55;border-radius:30px;transition:.3s;}
+  .slider:before{position:absolute;content:'';height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s;}
+  input:checked+.slider{background:linear-gradient(135deg,#FF6B4A,#FF8C6E);}
+  input:checked+.slider:before{transform:translateX(22px);}
+  .fish-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  .fish-opt{border:2px solid #2D3E55;border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;background:#0A1020;}
+  .fish-opt:hover{border-color:#FF6B4A;}
+  .fish-opt.selected{border-color:#FF6B4A;background:rgba(255,107,74,.08);}
+  .progress-bar{background:#1E2D42;border-radius:10px;height:8px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#FF6B4A,#FF8C6E);}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .fade-in{animation:fadeIn .35s ease forwards;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .spin{animation:spin 1s linear infinite;display:inline-block;}
+  .label{display:block;font-size:12px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+  .section-title{font-size:18px;font-weight:800;color:#F1F5F9;letter-spacing:-.3px;}
+  .divider{border:none;border-top:1px solid #1E2D42;margin:20px 0;}
+  .empty-state{text-align:center;padding:60px 20px;color:#64748B;}
+  .toast{position:fixed;bottom:24px;right:24px;background:#131E2E;border:1px solid #1E2D42;border-radius:14px;padding:14px 20px;z-index:999;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.4);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef } = React;
+
+// ─── SUPABASE ──────────────────────────────────────────────
+const SUPABASE_URL  = 'https://spnabtonfkzgxkzbwvtp.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwbmFidG9uZmt6Z3hremJ3dnRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0MTYzMzAsImV4cCI6MjA4ODk5MjMzMH0.xeG9o9mU-CnPRITKAVqYMmWQOPqSdTFkZi0tCdOoTqc';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ─── FISH PRESETS ──────────────────────────────────────────
+const FISH_PRESETS = [
+  {emoji:'🐟',name:'Rohu'},{emoji:'🐡',name:'Pomfret'},{emoji:'🦐',name:'Tiger Prawns'},
+  {emoji:'🦀',name:'Mud Crab'},{emoji:'🐟',name:'Seer Fish'},{emoji:'🐠',name:'Mackerel'},
+  {emoji:'🐟',name:'Katla'},{emoji:'🐟',name:'Sardine'},{emoji:'🦐',name:'Small Prawns'},
+  {emoji:'🦀',name:'Blue Crab'},{emoji:'🐟',name:'Tilapia'},{emoji:'🐟',name:'Tuna'},
+  {emoji:'🦑',name:'Squid'},{emoji:'🦞',name:'Lobster'},{emoji:'🐟',name:'Red Snapper'},
+];
+
+// ─── HELPERS ───────────────────────────────────────────────
+function Badge({type,children}){
+  const m={success:'badge-success',warning:'badge-warning',blue:'badge-blue',orange:'badge-orange',gray:'badge-gray',red:'badge-red'};
+  return <span className={`badge ${m[type]||'badge-gray'}`}>{children}</span>;
+}
+
+function statusBadge(s){
+  const m={
+    'Delivered':<Badge type="success">✓ Delivered</Badge>,
+    'Pending':<Badge type="warning">● Pending</Badge>,
+    'Out for Delivery':<Badge type="blue">🛵 Out for Delivery</Badge>,
+    'Confirmed':<Badge type="orange">✔ Confirmed</Badge>,
+    'Cancelled':<Badge type="red">✕ Cancelled</Badge>,
+  };
+  return m[s]||<Badge type="gray">{s}</Badge>;
+}
+
+function Modal({onClose,title,children}){
+  return(
+    <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="modal fade-in">
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:24}}>
+          <div style={{fontSize:18,fontWeight:800,color:'#F1F5F9'}}>{title}</div>
+          <button onClick={onClose} style={{background:'none',border:'none',color:'#64748B',fontSize:24,cursor:'pointer',lineHeight:1}}>×</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Spinner(){return <span className="spin">⏳</span>;}
+
+function Toast({msg,type}){
+  const color=type==='error'?'#EF4444':type==='success'?'#22C55E':'#3B82F6';
+  const icon=type==='error'?'❌':type==='success'?'✅':'ℹ️';
+  return(
+    <div className="toast" style={{borderColor:color+'33',color:'#F1F5F9'}}>
+      <span>{icon}</span><span>{msg}</span>
+    </div>
+  );
+}
+
+// ─── TOAST HOOK ────────────────────────────────────────────
+function useToast(){
+  const [toast,setToast]=useState(null);
+  const show=(msg,type='success')=>{
+    setToast({msg,type});
+    setTimeout(()=>setToast(null),3000);
+  };
+  return {toast,show};
+}
+
+// ─── PASSWORD STRENGTH ─────────────────────────────────────
+function checkStrength(pwd){
+  const rules=[
+    {label:'At least 8 characters',ok:pwd.length>=8},
+    {label:'One uppercase letter',ok:/[A-Z]/.test(pwd)},
+    {label:'One lowercase letter',ok:/[a-z]/.test(pwd)},
+    {label:'One number (0-9)',ok:/[0-9]/.test(pwd)},
+    {label:'One special character (!@#$)',ok:/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd)},
+  ];
+  const passed=rules.filter(r=>r.ok).length;
+  const strength=passed<=2?'Weak':passed<=4?'Medium':'Strong';
+  const color=passed<=2?'#EF4444':passed<=4?'#EAB308':'#22C55E';
+  return{rules,passed,strength,color};
+}
+
+// ─── SIDEBAR ───────────────────────────────────────────────
+function Sidebar({page,setPage,pendingCount}){
+  const nav=[
+    {id:'dashboard',  icon:'📊',label:'Dashboard'},
+    {id:'products',   icon:'🐟',label:'Products'},
+    {id:'orders',     icon:'📦',label:'Orders',badge:pendingCount},
+    {id:'customers',  icon:'👥',label:'Customers'},
+    {id:'report',     icon:'📈',label:'Daily Report'},
+    {id:'servicearea',icon:'📍',label:'Service Area'},
+  ];
+  return(
+    <div className="sidebar">
+      <div style={{padding:'24px 20px 16px',borderBottom:'1px solid #1E2D42'}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <div style={{width:38,height:38,background:'linear-gradient(135deg,#FF6B4A,#FF8C6E)',borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>🐟</div>
+          <div>
+            <div style={{fontWeight:800,fontSize:15,color:'#F1F5F9',letterSpacing:'-.2px'}}>ZeyaFreshFish</div>
+            <div style={{fontSize:10,color:'#64748B',fontWeight:600,letterSpacing:.5}}>ADMIN PANEL</div>
+          </div>
+        </div>
+      </div>
+      <div style={{flex:1,padding:'12px 0',overflowY:'auto'}}>
+        {nav.map(n=>(
+          <div key={n.id} className={`nav-item ${page===n.id?'active':''}`} onClick={()=>setPage(n.id)}>
+            <span style={{fontSize:16}}>{n.icon}</span>
+            <span>{n.label}</span>
+            {n.badge>0&&<span style={{marginLeft:'auto',background:'#FF6B4A',color:'white',borderRadius:20,padding:'1px 7px',fontSize:11,fontWeight:800}}>{n.badge}</span>}
+          </div>
+        ))}
+      </div>
+      <div style={{padding:'16px 20px',borderBottom:'1px solid #1E2D42'}}>
+        <div style={{background:'rgba(34,197,94,.08)',border:'1px solid rgba(34,197,94,.2)',borderRadius:10,padding:'8px 12px',display:'flex',alignItems:'center',gap:8}}>
+          <span style={{width:8,height:8,background:'#22C55E',borderRadius:'50%',display:'inline-block',flexShrink:0}}/>
+          <span style={{fontSize:11,color:'#22C55E',fontWeight:700}}>Connected to Supabase</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── LOADING SKELETON ──────────────────────────────────────
+function LoadingState({rows=5}){
+  return(
+    <div className="card" style={{padding:0}}>
+      {Array.from({length:rows}).map((_,i)=>(
+        <div key={i} style={{padding:'16px',borderBottom:'1px solid #1A2436',display:'flex',gap:16,alignItems:'center'}}>
+          <div style={{width:44,height:44,background:'#1A2436',borderRadius:10}}/>
+          <div style={{flex:1}}>
+            <div style={{height:14,background:'#1A2436',borderRadius:6,width:'40%',marginBottom:8}}/>
+            <div style={{height:11,background:'#1A2436',borderRadius:6,width:'60%'}}/>
+          </div>
+          <div style={{height:28,background:'#1A2436',borderRadius:8,width:80}}/>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════
+function Dashboard(){
+  const [stats,setStats]=useState({orders:0,delivered:0,pending:0,cancelled:0,revenue:0,avgOrder:0});
+  const [topFish,setTopFish]=useState([]);
+  const [recentOrders,setRecentOrders]=useState([]);
+  const [loading,setLoading]=useState(true);
+
+  useEffect(()=>{
+    loadDashboard();
+  },[]);
+
+  const loadDashboard=async()=>{
+    setLoading(true);
+    const today=new Date().toISOString().split('T')[0];
+    // Fetch today's orders
+    const {data:orders}=await sb.from('orders')
+      .select('*').gte('created_at',today+'T00:00:00').order('created_at',{ascending:false});
+    if(orders){
+      const delivered=orders.filter(o=>o.status==='Delivered').length;
+      const pending=orders.filter(o=>['Pending','Confirmed','Out for Delivery'].includes(o.status)).length;
+      const cancelled=orders.filter(o=>o.status==='Cancelled').length;
+      const revenue=orders.filter(o=>o.status!=='Cancelled').reduce((a,o)=>a+Number(o.total),0);
+      setStats({
+        orders:orders.length, delivered, pending, cancelled,
+        revenue, avgOrder:orders.length?Math.round(revenue/orders.length):0
+      });
+      setRecentOrders(orders.slice(0,5));
+    }
+    // Top fish from order_items today
+    const {data:items}=await sb.from('order_items')
+      .select('product_name,qty,price').gte('created_at',today+'T00:00:00');
+    if(items){
+      const map={};
+      items.forEach(i=>{
+        if(!map[i.product_name])map[i.product_name]={name:i.product_name,qty:0,revenue:0};
+        map[i.product_name].qty+=Number(i.qty);
+        map[i.product_name].revenue+=Number(i.qty)*Number(i.price);
+      });
+      const sorted=Object.values(map).sort((a,b)=>b.revenue-a.revenue).slice(0,5);
+      const max=sorted[0]?.revenue||1;
+      setTopFish(sorted.map(f=>({...f,pct:Math.round(f.revenue/max*100)})));
+    }
+    setLoading(false);
+  };
+
+  if(loading)return(
+    <div className="fade-in">
+      <div style={{marginBottom:28}}><div className="section-title">Dashboard</div></div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16,marginBottom:28}}>
+        {[1,2,3,4].map(i=><div key={i} className="stat-card" style={{height:100}}/>)}
+      </div>
+    </div>
+  );
+
+  const statItems=[
+    {label:"Today's Orders",   value:stats.orders,   icon:'📦',color:'#FF6B4A'},
+    {label:"Today's Revenue",  value:`₹${stats.revenue.toLocaleString()}`,icon:'💰',color:'#22C55E'},
+    {label:'Delivered',        value:stats.delivered, icon:'✅',color:'#3B82F6'},
+    {label:'Pending / Active', value:stats.pending,   icon:'🛵',color:'#EAB308'},
+  ];
+
+  return(
+    <div className="fade-in">
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:28}}>
+        <div>
+          <div className="section-title">Good morning, Admin 👋</div>
+          <div style={{color:'#64748B',marginTop:4,fontSize:14}}>
+            {new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} — Live data from Supabase
+          </div>
+        </div>
+        <button className="btn-outline" onClick={loadDashboard}>🔄 Refresh</button>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16,marginBottom:28}}>
+        {statItems.map((s,i)=>(
+          <div key={i} className="stat-card">
+            <div style={{fontSize:28,marginBottom:12}}>{s.icon}</div>
+            <div style={{fontSize:30,fontWeight:800,color:s.color,letterSpacing:'-1px'}}>{s.value}</div>
+            <div style={{fontSize:13,color:'#64748B',marginTop:4,fontWeight:600}}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1.4fr 1fr',gap:20}}>
+        <div className="card">
+          <div style={{fontWeight:800,color:'#F1F5F9',marginBottom:20,fontSize:15}}>🔥 Top Selling Fish Today</div>
+          {topFish.length===0?<div style={{color:'#64748B',textAlign:'center',padding:20}}>No sales data yet today</div>:
+            topFish.map((f,i)=>(
+              <div key={i} style={{marginBottom:16}}>
+                <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}>
+                  <span style={{color:'#CBD5E1',fontWeight:600,fontSize:13}}>{f.name}</span>
+                  <div style={{display:'flex',gap:14}}>
+                    <span style={{color:'#64748B',fontSize:12}}>{f.qty} kg sold</span>
+                    <span style={{color:'#22C55E',fontWeight:700,fontSize:13}}>₹{Math.round(f.revenue).toLocaleString()}</span>
+                  </div>
+                </div>
+                <div className="progress-bar"><div className="progress-fill" style={{width:`${f.pct}%`}}/></div>
+              </div>
+            ))
+          }
+        </div>
+        <div className="card">
+          <div style={{fontWeight:800,color:'#F1F5F9',marginBottom:20,fontSize:15}}>📦 Recent Orders</div>
+          {recentOrders.length===0?<div style={{color:'#64748B',textAlign:'center',padding:20}}>No orders today yet</div>:
+            recentOrders.map((o,i)=>(
+              <div key={i} style={{display:'flex',alignItems:'center',gap:12,marginBottom:14,paddingBottom:14,borderBottom:i<recentOrders.length-1?'1px solid #1E2D42':'none'}}>
+                <div style={{width:36,height:36,background:'#1A2436',borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#FF6B4A',fontSize:13,flexShrink:0}}>#{o.id}</div>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontSize:13,fontWeight:700,color:'#CBD5E1',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{o.customer_name}</div>
+                  <div style={{fontSize:11,color:'#64748B'}}>₹{o.total}</div>
+                </div>
+                {statusBadge(o.status)}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// PRODUCTS
+// ══════════════════════════════════════════════════════════
+function Products(){
+  const [prods,setProds]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [showModal,setShowModal]=useState(false);
+  const [editing,setEditing]=useState(null);
+  const [form,setForm]=useState({name:'',emoji:'🐟',category:'Freshwater',price:'',stock:''});
+  const [selectedPreset,setSelectedPreset]=useState(null);
+  const [useCustom,setUseCustom]=useState(false);
+  const {toast,show}=useToast();
+
+  useEffect(()=>{loadProducts();},[]);
+
+  const loadProducts=async()=>{
+    setLoading(true);
+    const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});
+    if(error)show('Failed to load products','error');
+    else setProds(data||[]);
+    setLoading(false);
+  };
+
+  const openAdd=()=>{
+    setEditing(null);
+    setForm({name:'',emoji:'🐟',category:'Freshwater',price:'',stock:''});
+    setSelectedPreset(null);setUseCustom(false);setShowModal(true);
+  };
+
+  const openEdit=(p)=>{
+    setEditing(p);
+    setForm({name:p.name,emoji:p.emoji,category:p.category,price:String(p.price),stock:String(p.stock)});
+    setSelectedPreset(null);setUseCustom(p.custom||false);setShowModal(true);
+  };
+
+  const save=async()=>{
+    if(!form.name||!form.price||!form.stock){show('Please fill all fields','error');return;}
+    setSaving(true);
+    const payload={name:form.name,emoji:form.emoji,category:form.category,price:Number(form.price),stock:Number(form.stock)};
+    let error;
+    if(editing){
+      ({error}=await sb.from('products').update(payload).eq('id',editing.id));
+    } else {
+      ({error}=await sb.from('products').insert(payload));
+    }
+    if(error){show(error.message,'error');}
+    else{show(editing?'Product updated!':'Product added!');setShowModal(false);loadProducts();}
+    setSaving(false);
+  };
+
+  const toggleActive=async(p)=>{
+    const {error}=await sb.from('products').update({active:!p.active}).eq('id',p.id);
+    if(error)show(error.message,'error');
+    else{show(p.active?'Product hidden':'Product activated');loadProducts();}
+  };
+
+  const deleteProduct=async(id)=>{
+    if(!confirm('Delete this product?'))return;
+    const {error}=await sb.from('products').delete().eq('id',id);
+    if(error)show(error.message,'error');
+    else{show('Product deleted');loadProducts();}
+  };
+
+  return(
+    <div className="fade-in">
+      {toast&&<Toast msg={toast.msg} type={toast.type}/>}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:24}}>
+        <div>
+          <div className="section-title">Manage Products</div>
+          <div style={{color:'#64748B',fontSize:14,marginTop:3}}>{prods.length} products in database</div>
+        </div>
+        <div style={{display:'flex',gap:10}}>
+          <button className="btn-outline" onClick={loadProducts}>🔄 Refresh</button>
+          <button className="btn-primary" onClick={openAdd}>+ Add Fish Product</button>
+        </div>
+      </div>
+
+      {loading?<LoadingState/>:(
+        <div className="card" style={{padding:0}}>
+          {prods.length===0?(
+            <div className="empty-state">
+              <div style={{fontSize:48,marginBottom:12}}>🐟</div>
+              <div style={{fontWeight:700,color:'#F1F5F9',marginBottom:6}}>No products yet</div>
+              <div>Click "+ Add Fish Product" to get started</div>
+            </div>
+          ):(
+            <table>
+              <thead><tr>
+                <th>Fish</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th>
+              </tr></thead>
+              <tbody>
+                {prods.map(p=>(
+                  <tr key={p.id}>
+                    <td>
+                      <div style={{display:'flex',alignItems:'center',gap:12}}>
+                        <div style={{width:44,height:44,background:'#1A2436',borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:24}}>{p.emoji}</div>
+                        <div>
+                          <div style={{fontWeight:700,color:'#F1F5F9',fontSize:14}}>{p.name}</div>
+                          <div style={{fontSize:11,color:'#64748B'}}>ID: {p.id}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><Badge type="blue">{p.category}</Badge></td>
+                    <td><span style={{fontWeight:700,color:'#22C55E',fontSize:15}}>₹{p.price}</span><span style={{color:'#64748B',fontSize:12}}>/kg</span></td>
+                    <td>
+                      <span style={{color:Number(p.stock)<10?'#EF4444':Number(p.stock)<15?'#EAB308':'#CBD5E1',fontWeight:700}}>{p.stock} kg</span>
+                      {Number(p.stock)<10&&<div style={{fontSize:10,color:'#EF4444'}}>⚠ Low stock</div>}
+                    </td>
+                    <td>
+                      <label className="toggle">
+                        <input type="checkbox" checked={p.active} onChange={()=>toggleActive(p)}/>
+                        <span className="slider"/>
+                      </label>
+                      <div style={{fontSize:10,marginTop:4,color:p.active?'#22C55E':'#EF4444',fontWeight:700}}>{p.active?'Active':'Hidden'}</div>
+                    </td>
+                    <td>
+                      <div style={{display:'flex',gap:8}}>
+                        <button className="btn-outline" onClick={()=>openEdit(p)}>Edit</button>
+                        <button className="btn-danger" onClick={()=>deleteProduct(p.id)}>Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+
+      {showModal&&(
+        <Modal title={editing?'Edit Product':'Add Fish Product'} onClose={()=>setShowModal(false)}>
+          {!editing&&(
+            <div style={{marginBottom:18}}>
+              <div style={{display:'flex',gap:10,marginBottom:16}}>
+                <button onClick={()=>setUseCustom(false)} style={{flex:1,padding:'10px',borderRadius:10,border:`2px solid ${!useCustom?'#FF6B4A':'#2D3E55'}`,background:!useCustom?'rgba(255,107,74,.08)':'#0A1020',color:!useCustom?'#FF6B4A':'#64748B',fontFamily:'Plus Jakarta Sans',fontWeight:700,cursor:'pointer'}}>
+                  📚 Pick from Library
+                </button>
+                <button onClick={()=>setUseCustom(true)} style={{flex:1,padding:'10px',borderRadius:10,border:`2px solid ${useCustom?'#FF6B4A':'#2D3E55'}`,background:useCustom?'rgba(255,107,74,.08)':'#0A1020',color:useCustom?'#FF6B4A':'#64748B',fontFamily:'Plus Jakarta Sans',fontWeight:700,cursor:'pointer'}}>
+                  ✏️ Custom Name
+                </button>
+              </div>
+              {!useCustom&&(
+                <div>
+                  <label className="label">Select Fish</label>
+                  <div className="fish-grid">
+                    {FISH_PRESETS.map((f,i)=>(
+                      <div key={i} className={`fish-opt ${selectedPreset?.name===f.name?'selected':''}`}
+                        onClick={()=>{setSelectedPreset(f);setForm({...form,name:f.name,emoji:f.emoji});}}>
+                        <div style={{fontSize:28,marginBottom:4}}>{f.emoji}</div>
+                        <div style={{fontSize:10,fontWeight:600,color:'#94A3B8'}}>{f.name}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          <hr className="divider"/>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+            <div style={{gridColumn:useCustom||editing?'1/3':'1/3'}}>
+              <label className="label">Fish Name</label>
+              <input className="input" placeholder="e.g. Rohu" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/>
+            </div>
+            {(useCustom||editing)&&(
+              <div>
+                <label className="label">Emoji</label>
+                <input className="input" placeholder="🐟" value={form.emoji} onChange={e=>setForm({...form,emoji:e.target.value})} style={{fontSize:20}}/>
+              </div>
+            )}
+            <div>
+              <label className="label">Category</label>
+              <select className="input select" value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>
+                <option>Freshwater</option><option>Saltwater</option>
+                <option>Prawns</option><option>Crab</option><option>Dry Fish</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">Price (₹/kg)</label>
+              <input className="input" type="number" placeholder="280" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/>
+            </div>
+            <div>
+              <label className="label">Stock (kg)</label>
+              <input className="input" type="number" placeholder="20" value={form.stock} onChange={e=>setForm({...form,stock:e.target.value})}/>
+            </div>
+          </div>
+          <div style={{display:'flex',gap:12,marginTop:24}}>
+            <button className="btn-primary" onClick={save} disabled={saving} style={{flex:1,padding:'13px'}}>
+              {saving?<Spinner/>:editing?'Save Changes':'Add Product'}
+            </button>
+            <button className="btn-outline" onClick={()=>setShowModal(false)} style={{padding:'13px 20px'}}>Cancel</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// ORDERS
+// ══════════════════════════════════════════════════════════
+function Orders({onPendingCount}){
+  const [orders,setOrders]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [filter,setFilter]=useState('All');
+  const [detail,setDetail]=useState(null);
+  const [updating,setUpdating]=useState(null);
+  const {toast,show}=useToast();
+  const statuses=['All','Pending','Confirmed','Out for Delivery','Delivered','Cancelled'];
+
+  useEffect(()=>{loadOrders();},[]);
+
+  const loadOrders=async()=>{
+    setLoading(true);
+    const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false});
+    if(error)show('Failed to load orders','error');
+    else{
+      setOrders(data||[]);
+      const pending=(data||[]).filter(o=>['Pending','Confirmed'].includes(o.status)).length;
+      if(onPendingCount)onPendingCount(pending);
+    }
+    setLoading(false);
+  };
+
+  const updateStatus=async(id,status)=>{
+    setUpdating(id);
+    const {error}=await sb.from('orders').update({status}).eq('id',id);
+    if(error)show(error.message,'error');
+    else{show(`Order marked as ${status}`);loadOrders();if(detail?.id===id)setDetail({...detail,status});}
+    setUpdating(null);
+  };
+
+  const filtered=filter==='All'?orders:orders.filter(o=>o.status===filter);
+  const fmtDate=(d)=>new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+  return(
+    <div className="fade-in">
+      {toast&&<Toast msg={toast.msg} type={toast.type}/>}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:24}}>
+        <div>
+          <div className="section-title">Manage Orders</div>
+          <div style={{color:'#64748B',fontSize:14,marginTop:3}}>{orders.length} total orders</div>
+        </div>
+        <button className="btn-outline" onClick={loadOrders}>🔄 Refresh</button>
+      </div>
+      <div style={{display:'flex',gap:8,marginBottom:20,flexWrap:'wrap'}}>
+        {statuses.map(s=>(
+          <button key={s} onClick={()=>setFilter(s)}
+            style={{padding:'7px 16px',borderRadius:20,border:`1px solid ${filter===s?'#FF6B4A':'#2D3E55'}`,
+              background:filter===s?'rgba(255,107,74,.12)':'transparent',
+              color:filter===s?'#FF6B4A':'#64748B',fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:13,cursor:'pointer'}}>
+            {s} {s!=='All'&&<span style={{opacity:.6}}>({orders.filter(o=>o.status===s).length})</span>}
+          </button>
+        ))}
+      </div>
+
+      {loading?<LoadingState/>:(
+        <div className="card" style={{padding:0}}>
+          {filtered.length===0?(
+            <div className="empty-state">
+              <div style={{fontSize:48,marginBottom:12}}>📦</div>
+              <div style={{fontWeight:700,color:'#F1F5F9',marginBottom:6}}>No orders found</div>
+              <div>No orders with status "{filter}"</div>
+            </div>
+          ):(
+            <table>
+              <thead><tr>
+                <th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th>
+              </tr></thead>
+              <tbody>
+                {filtered.map(o=>(
+                  <tr key={o.id}>
+                    <td>
+                      <span style={{fontWeight:700,color:'#FF6B4A'}}>#{o.id}</span>
+                      <div style={{fontSize:11,color:'#64748B'}}>{fmtDate(o.created_at)}</div>
+                    </td>
+                    <td>
+                      <div style={{fontWeight:600,color:'#F1F5F9'}}>{o.customer_name}</div>
+                      <div style={{fontSize:12,color:'#64748B'}}>{o.customer_phone}</div>
+                    </td>
+                    <td style={{maxWidth:180,color:'#94A3B8',fontSize:13,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{o.items_text}</td>
+                    <td><span style={{fontWeight:700,color:'#22C55E',fontSize:15}}>₹{o.total}</span></td>
+                    <td>{statusBadge(o.status)}</td>
+                    <td>
+                      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+                        <button className="btn-outline" onClick={()=>setDetail(o)}>View</button>
+                        {updating===o.id?<Spinner/>:<>
+                          {o.status==='Pending'&&<button className="btn-success" onClick={()=>updateStatus(o.id,'Confirmed')}>Confirm</button>}
+                          {o.status==='Confirmed'&&<button className="btn-success" onClick={()=>updateStatus(o.id,'Out for Delivery')}>Dispatch</button>}
+                          {o.status==='Out for Delivery'&&<button className="btn-success" onClick={()=>updateStatus(o.id,'Delivered')}>Delivered</button>}
+                        </>}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+
+      {detail&&(
+        <Modal title={`Order #${detail.id}`} onClose={()=>setDetail(null)}>
+          <div style={{display:'grid',gap:10}}>
+            {[
+              ['Customer',detail.customer_name],['Phone',detail.customer_phone],
+              ['Address',detail.address],['PIN Code',detail.pincode],
+              ['Items',detail.items_text],['Total','₹'+detail.total],
+              ['Payment',detail.payment==='cod'?'💵 Cash on Delivery':'📱 UPI'],
+              ['Date',fmtDate(detail.created_at)],
+            ].map(([l,v])=>(
+              <div key={l} style={{display:'flex',justifyContent:'space-between',padding:'10px 14px',background:'#1A2436',borderRadius:10}}>
+                <span style={{color:'#64748B',fontWeight:600,fontSize:13}}>{l}</span>
+                <span style={{color:'#F1F5F9',fontWeight:700,fontSize:13,textAlign:'right',maxWidth:'60%'}}>{v}</span>
+              </div>
+            ))}
+            <div style={{display:'flex',justifyContent:'space-between',padding:'10px 14px',background:'#1A2436',borderRadius:10}}>
+              <span style={{color:'#64748B',fontWeight:600,fontSize:13}}>Status</span>
+              {statusBadge(detail.status)}
+            </div>
+          </div>
+          <hr className="divider"/>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+            {detail.status==='Pending'&&<button className="btn-success" style={{flex:1,padding:12}} onClick={()=>updateStatus(detail.id,'Confirmed')}>✓ Confirm</button>}
+            {detail.status==='Confirmed'&&<button className="btn-success" style={{flex:1,padding:12}} onClick={()=>updateStatus(detail.id,'Out for Delivery')}>🛵 Dispatch</button>}
+            {detail.status==='Out for Delivery'&&<button className="btn-success" style={{flex:1,padding:12}} onClick={()=>updateStatus(detail.id,'Delivered')}>✅ Delivered</button>}
+            {!['Delivered','Cancelled'].includes(detail.status)&&(
+              <button className="btn-danger" style={{flex:1,padding:12}} onClick={()=>updateStatus(detail.id,'Cancelled')}>✕ Cancel</button>
+            )}
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// CUSTOMERS
+// ══════════════════════════════════════════════════════════
+function Customers(){
+  const [customers,setCustomers]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [search,setSearch]=useState('');
+  const {toast,show}=useToast();
+
+  useEffect(()=>{loadCustomers();},[]);
+
+  const loadCustomers=async()=>{
+    setLoading(true);
+    // Load customers with their order count and total
+    const {data:custs,error}=await sb.from('customers').select('*').order('created_at',{ascending:false});
+    if(error){show('Failed to load customers','error');setLoading(false);return;}
+    // Load order totals per customer
+    const {data:orders}=await sb.from('orders').select('customer_phone,total,status');
+    const orderMap={};
+    (orders||[]).forEach(o=>{
+      if(o.status==='Cancelled')return;
+      if(!orderMap[o.customer_phone])orderMap[o.customer_phone]={count:0,total:0};
+      orderMap[o.customer_phone].count++;
+      orderMap[o.customer_phone].total+=Number(o.total);
+    });
+    setCustomers((custs||[]).map(c=>({
+      ...c,
+      orderCount:orderMap[c.phone]?.count||0,
+      orderTotal:orderMap[c.phone]?.total||0,
+    })));
+    setLoading(false);
+  };
+
+  const filtered=customers.filter(c=>
+    c.name?.toLowerCase().includes(search.toLowerCase())||c.phone?.includes(search)
+  );
+
+  const fmtDate=(d)=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+  return(
+    <div className="fade-in">
+      {toast&&<Toast msg={toast.msg} type={toast.type}/>}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:24}}>
+        <div>
+          <div className="section-title">Manage Customers</div>
+          <div style={{color:'#64748B',fontSize:14,marginTop:3}}>{customers.length} registered customers</div>
+        </div>
+        <button className="btn-outline" onClick={loadCustomers}>🔄 Refresh</button>
+      </div>
+      <div style={{marginBottom:16}}>
+        <input className="input" placeholder="🔍  Search by name or phone..." value={search}
+          onChange={e=>setSearch(e.target.value)} style={{maxWidth:360}}/>
+      </div>
+
+      {loading?<LoadingState/>:(
+        <div className="card" style={{padding:0}}>
+          {filtered.length===0?(
+            <div className="empty-state">
+              <div style={{fontSize:48,marginBottom:12}}>👥</div>
+              <div style={{fontWeight:700,color:'#F1F5F9',marginBottom:6}}>No customers yet</div>
+              <div>Customers will appear here once they register in the app</div>
+            </div>
+          ):(
+            <table>
+              <thead><tr>
+                <th>Customer</th><th>Phone</th><th>PIN Code</th><th>Orders</th><th>Total Spent</th><th>Joined</th>
+              </tr></thead>
+              <tbody>
+                {filtered.map(c=>(
+                  <tr key={c.id}>
+                    <td>
+                      <div style={{display:'flex',alignItems:'center',gap:10}}>
+                        <div style={{width:36,height:36,background:'linear-gradient(135deg,rgba(255,107,74,.2),rgba(255,107,74,.05))',borderRadius:50,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#FF6B4A',fontSize:14}}>
+                          {(c.name||'?').charAt(0).toUpperCase()}
+                        </div>
+                        <span style={{fontWeight:700,color:'#F1F5F9'}}>{c.name}</span>
+                      </div>
+                    </td>
+                    <td style={{color:'#94A3B8'}}>{c.phone}</td>
+                    <td><Badge type="blue">{c.pincode||'—'}</Badge></td>
+                    <td><Badge type="orange">{c.orderCount} orders</Badge></td>
+                    <td><span style={{fontWeight:700,color:'#22C55E'}}>₹{c.orderTotal.toLocaleString()}</span></td>
+                    <td style={{color:'#64748B',fontSize:13}}>{fmtDate(c.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// DAILY REPORT
+// ══════════════════════════════════════════════════════════
+function DailyReport(){
+  const [reportDate,setReportDate]=useState(new Date().toISOString().split('T')[0]);
+  const [stats,setStats]=useState(null);
+  const [fishReport,setFishReport]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const {toast,show}=useToast();
+
+  useEffect(()=>{loadReport();},[reportDate]);
+
+  const loadReport=async()=>{
+    setLoading(true);
+    const from=reportDate+'T00:00:00';
+    const to=reportDate+'T23:59:59';
+    const {data:orders,error}=await sb.from('orders').select('*').gte('created_at',from).lte('created_at',to);
+    if(error){show('Failed to load report','error');setLoading(false);return;}
+    const o=orders||[];
+    const delivered=o.filter(x=>x.status==='Delivered').length;
+    const pending=o.filter(x=>['Pending','Confirmed','Out for Delivery'].includes(x.status)).length;
+    const cancelled=o.filter(x=>x.status==='Cancelled').length;
+    const revenue=o.filter(x=>x.status!=='Cancelled').reduce((a,x)=>a+Number(x.total),0);
+    setStats({total:o.length,delivered,pending,cancelled,revenue,avg:o.length?Math.round(revenue/o.length):0});
+    // Fish report from order_items
+    const {data:items}=await sb.from('order_items').select('product_name,qty,price').gte('created_at',from).lte('created_at',to);
+    const map={};
+    (items||[]).forEach(i=>{
+      if(!map[i.product_name])map[i.product_name]={name:i.product_name,orders:0,kg:0,revenue:0};
+      map[i.product_name].orders++;
+      map[i.product_name].kg+=Number(i.qty);
+      map[i.product_name].revenue+=Number(i.qty)*Number(i.price);
+    });
+    setFishReport(Object.values(map).sort((a,b)=>b.revenue-a.revenue));
+    setLoading(false);
+  };
+
+  const fmtDate=(d)=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  return(
+    <div className="fade-in">
+      {toast&&<Toast msg={toast.msg} type={toast.type}/>}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:24,flexWrap:'wrap',gap:12}}>
+        <div>
+          <div className="section-title">Daily Report</div>
+          <div style={{color:'#64748B',fontSize:14,marginTop:3}}>{fmtDate(reportDate)}</div>
+        </div>
+        <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
+          <input type="date" className="input" value={reportDate}
+            onChange={e=>setReportDate(e.target.value)}
+            style={{width:'auto',cursor:'pointer'}}/>
+          <button className="btn-outline" onClick={loadReport}>🔄 Load</button>
+          <button className="btn-primary" onClick={()=>alert('Connect to a PDF library to export')}>⬇ Export PDF</button>
+        </div>
+      </div>
+
+      {loading?<LoadingState rows={3}/>:stats&&(
+        <>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:14,marginBottom:24}}>
+            {[
+              {label:'Total Orders',   val:stats.total,    color:'#FF6B4A',icon:'📦'},
+              {label:'Delivered',      val:stats.delivered, color:'#22C55E',icon:'✅'},
+              {label:'Pending',        val:stats.pending,   color:'#EAB308',icon:'⏳'},
+              {label:'Cancelled',      val:stats.cancelled, color:'#EF4444',icon:'❌'},
+              {label:"Revenue",        val:`₹${stats.revenue.toLocaleString()}`,color:'#22C55E',icon:'💰'},
+              {label:'Avg Order Value',val:`₹${stats.avg}`, color:'#3B82F6',icon:'📊'},
+            ].map((s,i)=>(
+              <div key={i} className="stat-card" style={{display:'flex',alignItems:'center',gap:14}}>
+                <span style={{fontSize:30}}>{s.icon}</span>
+                <div>
+                  <div style={{fontSize:24,fontWeight:800,color:s.color,letterSpacing:'-.5px'}}>{s.val}</div>
+                  <div style={{fontSize:12,color:'#64748B',fontWeight:600}}>{s.label}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="card">
+            <div style={{fontWeight:800,color:'#F1F5F9',marginBottom:20,fontSize:15}}>🐟 Product-wise Sales</div>
+            {fishReport.length===0?(
+              <div className="empty-state" style={{padding:30}}>
+                <div>No sales data for this date</div>
+              </div>
+            ):(
+              <>
+                <table>
+                  <thead><tr>
+                    <th>Fish</th><th>Orders</th><th>Qty (KG)</th><th>Revenue</th>
+                  </tr></thead>
+                  <tbody>
+                    {fishReport.map((f,i)=>(
+                      <tr key={i}>
+                        <td><span style={{fontWeight:700,color:'#F1F5F9'}}>{f.name}</span></td>
+                        <td><span style={{fontWeight:700,color:'#CBD5E1'}}>{f.orders}</span></td>
+                        <td><span style={{fontWeight:700,color:'#CBD5E1'}}>{f.kg.toFixed(1)} kg</span></td>
+                        <td><span style={{fontWeight:700,color:'#22C55E',fontSize:15}}>₹{Math.round(f.revenue).toLocaleString()}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div style={{marginTop:20,paddingTop:20,borderTop:'1px solid #1E2D42',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                  <span style={{color:'#64748B',fontWeight:700}}>Grand Total</span>
+                  <span style={{color:'#22C55E',fontWeight:900,fontSize:22}}>
+                    ₹{fishReport.reduce((a,f)=>a+Math.round(f.revenue),0).toLocaleString()}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// SERVICE AREA
+// ══════════════════════════════════════════════════════════
+function ServiceArea(){
+  const [pincodes,setPincodes]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [showModal,setShowModal]=useState(false);
+  const [showBulk,setShowBulk]=useState(false);
+  const [form,setForm]=useState({pincode:'',area:'',district:'Thiruvananthapuram'});
+  const [bulkInput,setBulkInput]=useState('');
+  const [search,setSearch]=useState('');
+  const [filterStatus,setFilterStatus]=useState('All');
+  const {toast,show}=useToast();
+
+  useEffect(()=>{loadPins();},[]);
+
+  const loadPins=async()=>{
+    setLoading(true);
+    const {data,error}=await sb.from('service_areas').select('*').order('pincode');
+    if(error)show('Failed to load service areas','error');
+    else setPincodes(data||[]);
+    setLoading(false);
+  };
+
+  const addPin=async()=>{
+    if(form.pincode.length!==6||!form.area){show('Enter valid 6-digit PIN and area name','error');return;}
+    setSaving(true);
+    const {error}=await sb.from('service_areas').insert({pincode:form.pincode,area:form.area,district:form.district,active:true});
+    if(error)show(error.message.includes('unique')?'PIN code already exists!':error.message,'error');
+    else{show('PIN code added!');setForm({pincode:'',area:'',district:'Thiruvananthapuram'});setShowModal(false);loadPins();}
+    setSaving(false);
+  };
+
+  const addBulk=async()=>{
+    const lines=bulkInput.split('\n').map(l=>l.trim()).filter(l=>l);
+    const newPins=[];
+    lines.forEach(line=>{
+      const parts=line.split(',').map(s=>s.trim());
+      if(parts[0]?.length===6){
+        newPins.push({pincode:parts[0],area:parts[1]||'Unknown Area',district:parts[2]||'Thiruvananthapuram',active:true});
+      }
+    });
+    if(!newPins.length){show('No valid PIN codes found','error');return;}
+    setSaving(true);
+    const {error}=await sb.from('service_areas').insert(newPins);
+    if(error)show('Some PINs may already exist. Try one by one.','error');
+    else{show(`Added ${newPins.length} PIN code(s)!`);setBulkInput('');setShowBulk(false);loadPins();}
+    setSaving(false);
+  };
+
+  const togglePin=async(p)=>{
+    const {error}=await sb.from('service_areas').update({active:!p.active}).eq('id',p.id);
+    if(error)show(error.message,'error');
+    else{show(p.active?'PIN deactivated':'PIN activated');loadPins();}
+  };
+
+  const deletePin=async(id)=>{
+    if(!confirm('Remove this PIN code?'))return;
+    const {error}=await sb.from('service_areas').delete().eq('id',id);
+    if(error)show(error.message,'error');
+    else{show('PIN code removed');loadPins();}
+  };
+
+  const enableAll=async()=>{
+    await sb.from('service_areas').update({active:true}).neq('id',0);
+    show('All PINs enabled');loadPins();
+  };
+
+  const disableAll=async()=>{
+    await sb.from('service_areas').update({active:false}).neq('id',0);
+    show('All PINs disabled','warning');loadPins();
+  };
+
+  const filtered=pincodes.filter(p=>{
+    const matchSearch=p.pincode.includes(search)||p.area.toLowerCase().includes(search.toLowerCase());
+    const matchStatus=filterStatus==='All'?true:filterStatus==='Active'?p.active:!p.active;
+    return matchSearch&&matchStatus;
+  });
+
+  const activeCount=pincodes.filter(p=>p.active).length;
+
+  return(
+    <div className="fade-in">
+      {toast&&<Toast msg={toast.msg} type={toast.type}/>}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:24,flexWrap:'wrap',gap:12}}>
+        <div>
+          <div className="section-title">📍 Service Area Management</div>
+          <div style={{color:'#64748B',fontSize:14,marginTop:3}}>{activeCount} active / {pincodes.length} total PIN codes</div>
+        </div>
+        <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+          <button className="btn-outline" onClick={()=>setShowBulk(true)}>+ Bulk Add</button>
+          <button className="btn-outline" onClick={loadPins}>🔄 Refresh</button>
+          <button className="btn-primary" onClick={()=>setShowModal(true)}>+ Add PIN Code</button>
+        </div>
+      </div>
+
+      <div style={{background:'rgba(59,130,246,.07)',border:'1px solid rgba(59,130,246,.2)',borderRadius:14,padding:'14px 18px',marginBottom:20,display:'flex',alignItems:'center',gap:12}}>
+        <span style={{fontSize:20}}>💡</span>
+        <div style={{fontSize:13,color:'#94A3B8',lineHeight:1.6}}>
+          Only customers with <strong style={{color:'#22C55E'}}>Active</strong> PIN codes can place orders in the app. Inactive PINs will see "We don't deliver to your area."
+        </div>
+      </div>
+
+      <div style={{display:'flex',gap:12,marginBottom:16,flexWrap:'wrap',alignItems:'center'}}>
+        <input className="input" placeholder="🔍  Search PIN or area..." value={search}
+          onChange={e=>setSearch(e.target.value)} style={{maxWidth:280}}/>
+        <div style={{display:'flex',gap:8}}>
+          {['All','Active','Inactive'].map(s=>(
+            <button key={s} onClick={()=>setFilterStatus(s)}
+              style={{padding:'8px 16px',borderRadius:20,border:`1px solid ${filterStatus===s?'#FF6B4A':'#2D3E55'}`,
+                background:filterStatus===s?'rgba(255,107,74,.12)':'transparent',
+                color:filterStatus===s?'#FF6B4A':'#64748B',fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:13,cursor:'pointer'}}>
+              {s}
+            </button>
+          ))}
+        </div>
+        <div style={{marginLeft:'auto',display:'flex',gap:8}}>
+          <button className="btn-success" onClick={enableAll} style={{fontSize:12,padding:'7px 14px'}}>Enable All</button>
+          <button className="btn-danger"  onClick={disableAll} style={{fontSize:12,padding:'7px 14px'}}>Disable All</button>
+        </div>
+      </div>
+
+      {loading?<LoadingState/>:(
+        <div className="card" style={{padding:0}}>
+          {filtered.length===0?(
+            <div className="empty-state">
+              <div style={{fontSize:48,marginBottom:12}}>📍</div>
+              <div style={{fontWeight:700,color:'#F1F5F9',marginBottom:6}}>No PIN codes found</div>
+              <div>Add PIN codes to define your delivery area</div>
+            </div>
+          ):(
+            <table>
+              <thead><tr>
+                <th>PIN Code</th><th>Area</th><th>District</th><th>Status</th><th>Actions</th>
+              </tr></thead>
+              <tbody>
+                {filtered.map(p=>(
+                  <tr key={p.id}>
+                    <td><span style={{fontWeight:800,color:'#F1F5F9',fontSize:15,letterSpacing:.5}}>📍 {p.pincode}</span></td>
+                    <td style={{fontWeight:600,color:'#CBD5E1'}}>{p.area}</td>
+                    <td><Badge type="blue">{p.district}</Badge></td>
+                    <td>
+                      <label className="toggle">
+                        <input type="checkbox" checked={p.active} onChange={()=>togglePin(p)}/>
+                        <span className="slider"/>
+                      </label>
+                      <div style={{fontSize:10,marginTop:4,color:p.active?'#22C55E':'#EF4444',fontWeight:700}}>{p.active?'Active':'Inactive'}</div>
+                    </td>
+                    <td><button className="btn-danger" onClick={()=>deletePin(p.id)}>Remove</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+
+      {showModal&&(
+        <Modal title="Add PIN Code" onClose={()=>setShowModal(false)}>
+          <div style={{display:'flex',flexDirection:'column',gap:14}}>
+            <div>
+              <label className="label">PIN Code (6 digits)</label>
+              <input className="input" placeholder="e.g. 695009" maxLength={6}
+                value={form.pincode} onChange={e=>setForm({...form,pincode:e.target.value.replace(/\D/g,'')})}/>
+            </div>
+            <div>
+              <label className="label">Area / Locality Name</label>
+              <input className="input" placeholder="e.g. Kazhakkoottam"
+                value={form.area} onChange={e=>setForm({...form,area:e.target.value})}/>
+            </div>
+            <div>
+              <label className="label">District</label>
+              <select className="input select" value={form.district} onChange={e=>setForm({...form,district:e.target.value})}>
+                {['Thiruvananthapuram','Kollam','Pathanamthitta','Alappuzha','Kottayam','Idukki','Ernakulam','Thrissur','Palakkad','Malappuram','Kozhikode','Wayanad','Kannur','Kasaragod'].map(d=><option key={d}>{d}</option>)}
+              </select>
+            </div>
+            <div style={{display:'flex',gap:10,marginTop:4}}>
+              <button className="btn-primary" onClick={addPin} disabled={saving} style={{flex:1,padding:13}}>
+                {saving?<Spinner/>:'Add PIN Code'}
+              </button>
+              <button className="btn-outline" onClick={()=>setShowModal(false)} style={{padding:'13px 20px'}}>Cancel</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {showBulk&&(
+        <Modal title="Bulk Add PIN Codes" onClose={()=>setShowBulk(false)}>
+          <div style={{fontSize:13,color:'#94A3B8',marginBottom:12,background:'#1A2436',borderRadius:10,padding:'10px 14px',lineHeight:1.8}}>
+            📋 <strong style={{color:'#F1F5F9'}}>Format:</strong> One PIN per line<br/>
+            <code style={{color:'#FF6B4A'}}>695009, Kazhakkoottam, Thiruvananthapuram</code>
+          </div>
+          <textarea className="input" rows={7}
+            placeholder={"695009, Kazhakkoottam, Thiruvananthapuram\n695010, Technopark, Thiruvananthapuram"}
+            value={bulkInput} onChange={e=>setBulkInput(e.target.value)}
+            style={{resize:'vertical',lineHeight:1.7,fontFamily:'monospace'}}/>
+          <div style={{display:'flex',gap:10,marginTop:16}}>
+            <button className="btn-primary" onClick={addBulk} disabled={saving} style={{flex:1,padding:13}}>
+              {saving?<Spinner/>:'Add All PINs'}
+            </button>
+            <button className="btn-outline" onClick={()=>setShowBulk(false)} style={{padding:'13px 20px'}}>Cancel</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// LOGIN SCREEN
+// ══════════════════════════════════════════════════════════
+function LoginScreen({onLogin}){
+  const [email,setEmail]=useState('');
+  const [pwd,setPwd]=useState('');
+  const [showPwd,setShowPwd]=useState(false);
+  const [error,setError]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [view,setView]=useState('login');
+  const [resetEmail,setResetEmail]=useState('');
+  const [resetMsg,setResetMsg]=useState('');
+  const [newPwd,setNewPwd]=useState('');
+  const [confirmPwd,setConfirmPwd]=useState('');
+  const [showNew,setShowNew]=useState(false);
+  const strength=checkStrength(newPwd);
+
+  useEffect(()=>{
+    if(window.location.hash.includes('type=recovery'))setView('reset');
+  },[]);
+
+  const handleLogin=async()=>{
+    setError('');setLoading(true);
+    const {error:err}=await sb.auth.signInWithPassword({email,password:pwd});
+    if(err){setError(err.message);setLoading(false);return;}
+    onLogin();
+    setLoading(false);
+  };
+
+  const handleForgot=async()=>{
+    if(!resetEmail){setResetMsg('Please enter your email.');return;}
+    setLoading(true);setResetMsg('');
+    const {error:err}=await sb.auth.resetPasswordForEmail(resetEmail,{redirectTo:window.location.href});
+    if(err){setResetMsg(err.message);setLoading(false);return;}
+    setView('sent');setLoading(false);
+  };
+
+  const handleReset=async()=>{
+    if(newPwd!==confirmPwd){setError('Passwords do not match.');return;}
+    if(strength.passed<5){setError('Password is not strong enough.');return;}
+    setLoading(true);setError('');
+    const {error:err}=await sb.auth.updateUser({password:newPwd});
+    if(err){setError(err.message);setLoading(false);return;}
+    window.location.hash='';
+    setView('login');
+    alert('✅ Password updated! Please log in again.');
+    setLoading(false);
+  };
+
+  const box={width:440,background:'#131E2E',border:'1px solid #1E2D42',borderRadius:24,padding:40,maxWidth:'95vw'};
+  const center={minHeight:'100vh',background:'#0A1020',display:'flex',alignItems:'center',justifyContent:'center'};
+
+  const Logo=(
+    <div style={{textAlign:'center',marginBottom:32}}>
+      <div style={{width:72,height:72,background:'linear-gradient(135deg,#FF6B4A,#FF8C6E)',borderRadius:20,display:'flex',alignItems:'center',justifyContent:'center',fontSize:38,margin:'0 auto 16px'}}>🐟</div>
+      <div style={{fontSize:24,fontWeight:800,color:'#F1F5F9',letterSpacing:'-.5px'}}>ZeyaFreshFish Admin</div>
+      <div style={{color:'#64748B',marginTop:6,fontSize:14}}>
+        {view==='login'&&'Sign in to manage your store'}
+        {view==='forgot'&&'Reset your password'}
+        {view==='sent'&&'Check your email'}
+        {view==='reset'&&'Set a new password'}
+      </div>
+    </div>
+  );
+
+  if(view==='login')return(
+    <div style={center}><div style={box}>
+      {Logo}
+      <div style={{marginBottom:14}}>
+        <label className="label">Email Address</label>
+        <input className="input" type="email" placeholder="admin@zeyafreshfish.in"
+          value={email} onChange={e=>{setEmail(e.target.value);setError('');}}
+          onKeyDown={e=>e.key==='Enter'&&handleLogin()}/>
+      </div>
+      <div style={{marginBottom:8}}>
+        <label className="label">Password</label>
+        <div style={{position:'relative'}}>
+          <input className="input" type={showPwd?'text':'password'} placeholder="Enter your password"
+            value={pwd} onChange={e=>{setPwd(e.target.value);setError('');}}
+            onKeyDown={e=>e.key==='Enter'&&handleLogin()}
+            style={{paddingRight:48}}/>
+          <button onClick={()=>setShowPwd(!showPwd)} style={{position:'absolute',right:14,top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',color:'#64748B',fontSize:16}}>
+            {showPwd?'🙈':'👁️'}
+          </button>
+        </div>
+      </div>
+      <div style={{textAlign:'right',marginBottom:20}}>
+        <button onClick={()=>setView('forgot')} style={{background:'none',border:'none',color:'#FF6B4A',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'Plus Jakarta Sans'}}>
+          Forgot Password?
+        </button>
+      </div>
+      {error&&<div style={{background:'rgba(239,68,68,.1)',border:'1px solid rgba(239,68,68,.2)',borderRadius:10,padding:'10px 14px',color:'#EF4444',fontSize:13,marginBottom:16,textAlign:'center'}}>⚠️ {error}</div>}
+      <button className="btn-primary" style={{width:'100%',padding:14,fontSize:15}} onClick={handleLogin} disabled={loading}>
+        {loading?'⏳ Signing in...':'Sign In →'}
+      </button>
+      <div style={{marginTop:20,background:'#1A2436',borderRadius:12,padding:'12px 16px',fontSize:12,color:'#64748B'}}>
+        🔒 <strong style={{color:'#94A3B8'}}>Secure Login</strong> — Powered by Supabase Auth. Session stays active until you log out.
+      </div>
+    </div></div>
+  );
+
+  if(view==='forgot')return(
+    <div style={center}><div style={box}>
+      {Logo}
+      <div style={{background:'rgba(59,130,246,.08)',border:'1px solid rgba(59,130,246,.2)',borderRadius:12,padding:'12px 16px',fontSize:13,color:'#94A3B8',marginBottom:20,lineHeight:1.7}}>
+        📧 Enter your admin email and we'll send a password reset link.
+      </div>
+      <div style={{marginBottom:20}}>
+        <label className="label">Admin Email</label>
+        <input className="input" type="email" placeholder="admin@zeyafreshfish.in"
+          value={resetEmail} onChange={e=>{setResetEmail(e.target.value);setResetMsg('');}}/>
+      </div>
+      {resetMsg&&<div style={{color:'#EF4444',fontSize:13,marginBottom:14,textAlign:'center'}}>⚠️ {resetMsg}</div>}
+      <button className="btn-primary" style={{width:'100%',padding:14,fontSize:15,marginBottom:12}} onClick={handleForgot} disabled={loading}>
+        {loading?'⏳ Sending...':'📧 Send Reset Link'}
+      </button>
+      <button onClick={()=>setView('login')} style={{width:'100%',padding:12,background:'none',border:'none',color:'#64748B',fontSize:14,cursor:'pointer',fontFamily:'Plus Jakarta Sans',fontWeight:600}}>
+        ← Back to Login
+      </button>
+    </div></div>
+  );
+
+  if(view==='sent')return(
+    <div style={center}><div style={{...box,textAlign:'center'}}>
+      {Logo}
+      <div style={{fontSize:56,marginBottom:16}}>📬</div>
+      <div style={{color:'#F1F5F9',fontSize:18,fontWeight:800,marginBottom:10}}>Check your inbox!</div>
+      <div style={{color:'#64748B',fontSize:14,lineHeight:1.8,marginBottom:20}}>
+        Reset link sent to<br/><strong style={{color:'#FF6B4A'}}>{resetEmail}</strong>
+      </div>
+      <div style={{background:'#1A2436',borderRadius:12,padding:'12px 16px',fontSize:13,color:'#94A3B8',marginBottom:20,textAlign:'left',lineHeight:1.7}}>
+        📌 Check spam folder if not received within 2 minutes.
+      </div>
+      <button onClick={()=>setView('login')} style={{background:'none',border:'none',color:'#FF6B4A',fontSize:14,fontWeight:700,cursor:'pointer',fontFamily:'Plus Jakarta Sans'}}>
+        ← Back to Login
+      </button>
+    </div></div>
+  );
+
+  if(view==='reset')return(
+    <div style={center}><div style={box}>
+      {Logo}
+      <div style={{marginBottom:14}}>
+        <label className="label">New Password</label>
+        <div style={{position:'relative'}}>
+          <input className="input" type={showNew?'text':'password'} placeholder="Enter new password"
+            value={newPwd} onChange={e=>setNewPwd(e.target.value)} style={{paddingRight:48}}/>
+          <button onClick={()=>setShowNew(!showNew)} style={{position:'absolute',right:14,top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',color:'#64748B',fontSize:16}}>
+            {showNew?'🙈':'👁️'}
+          </button>
+        </div>
+      </div>
+      {newPwd.length>0&&(
+        <div style={{marginBottom:16}}>
+          <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}>
+            <span style={{fontSize:12,color:'#64748B',fontWeight:600}}>Strength</span>
+            <span style={{fontSize:12,fontWeight:800,color:strength.color}}>{strength.strength}</span>
+          </div>
+          <div style={{display:'flex',gap:4,marginBottom:10}}>
+            {[1,2,3,4,5].map(i=><div key={i} style={{flex:1,height:4,borderRadius:4,background:i<=strength.passed?strength.color:'#2D3E55',transition:'background .3s'}}/>)}
+          </div>
+          <div style={{display:'grid',gap:4}}>
+            {strength.rules.map((r,i)=>(
+              <div key={i} style={{display:'flex',alignItems:'center',gap:8,fontSize:12}}>
+                <span style={{color:r.ok?'#22C55E':'#64748B'}}>{r.ok?'✅':'○'}</span>
+                <span style={{color:r.ok?'#94A3B8':'#64748B'}}>{r.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      <div style={{marginBottom:20}}>
+        <label className="label">Confirm Password</label>
+        <input className="input" type="password" placeholder="Re-enter new password"
+          value={confirmPwd} onChange={e=>setConfirmPwd(e.target.value)}/>
+        {confirmPwd&&newPwd!==confirmPwd&&<div style={{color:'#EF4444',fontSize:12,marginTop:6}}>⚠️ Passwords do not match</div>}
+        {confirmPwd&&newPwd===confirmPwd&&<div style={{color:'#22C55E',fontSize:12,marginTop:6}}>✅ Passwords match</div>}
+      </div>
+      {error&&<div style={{background:'rgba(239,68,68,.1)',border:'1px solid rgba(239,68,68,.2)',borderRadius:10,padding:'10px 14px',color:'#EF4444',fontSize:13,marginBottom:16}}>⚠️ {error}</div>}
+      <button className="btn-primary" style={{width:'100%',padding:14,fontSize:15}}
+        onClick={handleReset} disabled={loading||strength.passed<5||newPwd!==confirmPwd}>
+        {loading?'⏳ Updating...':'🔐 Set New Password'}
+      </button>
+    </div></div>
+  );
+  return null;
+}
+
+// ══════════════════════════════════════════════════════════
+// ROOT APP
+// ══════════════════════════════════════════════════════════
+function App(){
+  const [page,setPage]=useState('dashboard');
+  const [session,setSession]=useState(null);
+  const [checking,setChecking]=useState(true);
+  const [adminEmail,setAdminEmail]=useState('');
+  const [pendingCount,setPendingCount]=useState(0);
+
+  useEffect(()=>{
+    sb.auth.getSession().then(({data:{session}})=>{
+      setSession(session);
+      if(session?.user?.email)setAdminEmail(session.user.email);
+      setChecking(false);
+    });
+    const {data:{subscription}}=sb.auth.onAuthStateChange((_,session)=>{
+      setSession(session);
+      if(session?.user?.email)setAdminEmail(session.user.email);
+    });
+    return()=>subscription.unsubscribe();
+  },[]);
+
+  const handleLogout=async()=>{await sb.auth.signOut();setSession(null);};
+
+  if(checking)return(
+    <div style={{minHeight:'100vh',background:'#0A1020',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div style={{textAlign:'center'}}>
+        <div style={{fontSize:48,marginBottom:12}}>🐟</div>
+        <div style={{color:'#64748B',fontSize:14}}>Connecting to Supabase...</div>
+      </div>
+    </div>
+  );
+
+  if(!session)return <LoginScreen onLogin={()=>sb.auth.getSession().then(({data:{session}})=>setSession(session))}/>;
+
+  const pages={
+    dashboard:   <Dashboard/>,
+    products:    <Products/>,
+    orders:      <Orders onPendingCount={setPendingCount}/>,
+    customers:   <Customers/>,
+    report:      <DailyReport/>,
+    servicearea: <ServiceArea/>,
+  };
+
+  const now=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+  return(
+    <div>
+      <Sidebar page={page} setPage={setPage} pendingCount={pendingCount}/>
+      <div className="main">
+        <div className="topbar">
+          <div style={{flex:1,fontSize:15,fontWeight:700,color:'#F1F5F9'}}>
+            {page==='servicearea'?'Service Area':page.charAt(0).toUpperCase()+page.slice(1)}
+          </div>
+          <div style={{background:'#1A2436',padding:'6px 14px',borderRadius:30,fontSize:12,color:'#64748B',fontWeight:600}}>
+            📅 {now}
+          </div>
+          <div style={{background:'#1A2436',padding:'6px 14px',borderRadius:30,fontSize:12,color:'#94A3B8',fontWeight:600,display:'flex',alignItems:'center',gap:6}}>
+            <span style={{width:7,height:7,background:'#22C55E',borderRadius:'50%',display:'inline-block'}}/>
+            {adminEmail}
+          </div>
+          <button onClick={handleLogout} className="btn-outline" style={{padding:'7px 14px',color:'#EF4444',borderColor:'rgba(239,68,68,.3)'}}>
+            Logout
+          </button>
+        </div>
+        <div className="content">{pages[page]}</div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
